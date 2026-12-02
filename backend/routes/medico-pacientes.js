@@ -2,6 +2,7 @@ const express = require('express');
 const pool = require('../db');
 const { verificarToken, permitir } = require('../middleware/auth');
 const { leerFicha, fichaActual, COLUMNAS } = require('../fichas');
+const { ahora } = require('../fechas');
 
 const router = express.Router();
 
@@ -28,7 +29,8 @@ router.get('/', async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
   const pagina = Math.max(1, Number.parseInt(req.query.pagina, 10) || 1);
   const condiciones = [];
-  const valores = [req.usuario.id];
+  const hoy = ahora().fecha;
+  const valores = [hoy, hoy, req.usuario.id];
   if (q) {
     const patron = `%${escaparLike(q)}%`;
     const partes = ['u.apellido LIKE ?', 'u.nombre LIKE ?', "CONCAT(u.apellido, ' ', u.nombre) LIKE ?"];
@@ -40,16 +42,15 @@ router.get('/', async (req, res) => {
     }
     condiciones.push(`(${partes.join(' OR ')})`);
   }
-  // Filtros extra: edad, solo con alergias, solo los que ya atendí
+  // Filtros extra: edad, solo los que tengo por atender, solo los que ya atendí
   const EDADES = {
     chicos: 'TIMESTAMPDIFF(YEAR, p.fecha_nacimiento, CURDATE()) < 18',
     adultos: 'TIMESTAMPDIFF(YEAR, p.fecha_nacimiento, CURDATE()) BETWEEN 18 AND 64',
     mayores: 'TIMESTAMPDIFF(YEAR, p.fecha_nacimiento, CURDATE()) >= 65',
   };
   if (EDADES[req.query.edad]) condiciones.push(EDADES[req.query.edad]);
-  if (req.query.alergias === '1') {
-    condiciones.push("NULLIF((SELECT f.alergias FROM fichas f WHERE f.paciente_id = u.id ORDER BY f.id DESC LIMIT 1), '') IS NOT NULL");
-  }
+  // Por atender: tiene un turno de hoy en adelante que todavía no se atendió
+  if (req.query.pendientes === '1') condiciones.push('t.por_atender > 0');
   if (req.query.atendidos === '1') condiciones.push('t.consultas > 0');
   // Orden: alfabético (por defecto) o los atendidos más recientemente primero
   const orden = req.query.orden === 'recientes' ? 't.ultima IS NULL, t.ultima DESC, u.apellido, u.nombre' : 'u.apellido, u.nombre';
@@ -59,13 +60,15 @@ router.get('/', async (req, res) => {
     JOIN pacientes p ON p.usuario_id = u.id
     JOIN (SELECT paciente_id,
                  MAX(CASE WHEN estado = 'atendido' THEN fecha END) AS ultima,
-                 SUM(estado = 'atendido') AS consultas
+                 SUM(estado = 'atendido') AS consultas,
+                 SUM(estado IN ('pendiente', 'confirmado', 'en_atencion') AND fecha >= ?) AS por_atender,
+                 MIN(CASE WHEN estado IN ('pendiente', 'confirmado', 'en_atencion') AND fecha >= ? THEN fecha END) AS proximo
           FROM turnos WHERE medico_id = ? AND estado <> 'cancelado' GROUP BY paciente_id) t ON t.paciente_id = u.id
     WHERE 1 = 1 ${donde}`;
   try {
     const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total ${base}`, valores);
     const [filas] = await pool.query(
-      `SELECT u.id, u.nombre, u.apellido, u.dni, p.fecha_nacimiento, p.cobertura, t.ultima, t.consultas,
+      `SELECT u.id, u.nombre, u.apellido, u.dni, p.fecha_nacimiento, p.cobertura, t.ultima, t.consultas, t.proximo,
               (SELECT f.alergias FROM fichas f WHERE f.paciente_id = u.id ORDER BY f.id DESC LIMIT 1) AS alergias
        ${base} ORDER BY ${orden} LIMIT ? OFFSET ?`,
       [...valores, POR_PAGINA, (pagina - 1) * POR_PAGINA]
@@ -83,6 +86,7 @@ router.get('/', async (req, res) => {
         cobertura: f.cobertura,
         ultima_consulta: f.ultima,
         consultas: Number(f.consultas),
+        proximo_turno: f.proximo,
         alergias: f.alergias,
       })),
     });

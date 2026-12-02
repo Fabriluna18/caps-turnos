@@ -7,7 +7,7 @@ import FichaClinica from '../components/FichaClinica';
 import Filtros from '../components/Filtros';
 import { edad, formatoFecha } from '../fechas';
 
-const EXTRAS_VACIOS = { edad: '', alergias: false, atendidos: false, orden: 'apellido' };
+const EXTRAS_VACIOS = { edad: '', pendientes: false, atendidos: false, orden: 'apellido' };
 
 // Mis pacientes: no muestra a nadie hasta que se busca (o se pide ver todos)
 export default function PacientesMedico() {
@@ -26,7 +26,7 @@ export default function PacientesMedico() {
       const params = new URLSearchParams({ pagina: String(p), orden: ex.orden });
       if (q) params.set('q', q);
       if (ex.edad) params.set('edad', ex.edad);
-      if (ex.alergias) params.set('alergias', '1');
+      if (ex.pendientes) params.set('pendientes', '1');
       if (ex.atendidos) params.set('atendidos', '1');
       setDatos(await apiFetch(`/medico/pacientes?${params}`));
       setBusqueda(q);
@@ -61,7 +61,7 @@ export default function PacientesMedico() {
   };
 
   const paginas = datos ? Math.max(1, Math.ceil(datos.total / datos.por_pagina)) : 1;
-  const hayFiltro = Boolean(texto || extras.edad || extras.alergias || extras.atendidos || extras.orden !== 'apellido' || busqueda !== null);
+  const hayFiltro = Boolean(texto || extras.edad || extras.pendientes || extras.atendidos || extras.orden !== 'apellido' || busqueda !== null);
 
   return (
     <>
@@ -87,8 +87,8 @@ export default function PacientesMedico() {
           <option value="recientes">Orden: recientes</option>
         </select>
         <label className="check-filtro">
-          <input type="checkbox" checked={extras.alergias} onChange={(e) => cambiarExtra('alergias', e.target.checked)} />
-          Solo con alergias
+          <input type="checkbox" checked={extras.pendientes} onChange={(e) => cambiarExtra('pendientes', e.target.checked)} />
+          Solo los que tengo por atender
         </label>
         <label className="check-filtro">
           <input type="checkbox" checked={extras.atendidos} onChange={(e) => cambiarExtra('atendidos', e.target.checked)} />
@@ -103,7 +103,7 @@ export default function PacientesMedico() {
       {busqueda === null && <p className="suave">Buscá por nombre o DNI, o tocá "Ver todos" para ver la lista completa.</p>}
 
       {busqueda !== null && datos && datos.items.length === 0 && (
-        <p className="suave">{busqueda || extras.edad || extras.alergias || extras.atendidos ? 'No encontramos pacientes con esa búsqueda.' : 'Todavía no tenés pacientes.'}</p>
+        <p className="suave">{busqueda || extras.edad || extras.pendientes || extras.atendidos ? 'No encontramos pacientes con esa búsqueda.' : 'Todavía no tenés pacientes.'}</p>
       )}
 
       {datos && datos.items.length > 0 && !elegido && (
@@ -129,6 +129,7 @@ export default function PacientesMedico() {
                   <td>
                     {p.ultima_consulta ? formatoFecha(p.ultima_consulta) : <span className="suave">Sin consultas aún</span>}
                     <div className="suave">{p.consultas} consulta{p.consultas === 1 ? '' : 's'}</div>
+                    {p.proximo_turno && <div><strong>Próximo turno: {formatoFecha(p.proximo_turno)}</strong></div>}
                   </td>
                   <td><button className="boton-chico" onClick={() => setElegido(p.id)}>Ver ficha</button></td>
                 </tr>
