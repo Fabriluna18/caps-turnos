@@ -163,6 +163,13 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--color-primario
 .boton-chico.secundario:hover { background: var(--color-superficie-2); }
 .boton-chico.peligro { background: var(--color-baja-fondo); color: var(--color-baja); }
 .boton-chico.peligro:hover { background: #fecaca; }
+/* La acción principal de una fila (ej. "Atender" en la agenda) */
+.boton-chico.principal { background: var(--color-primario); color: #fff; }
+.boton-chico.principal:hover { background: var(--color-primario-oscuro); }
+/* Para consultar sin hacer nada (ej. "Historial" y "Ficha"): sin fondo, como un enlace */
+.boton-chico.discreto { background: transparent; color: var(--color-primario); padding-left: 4px; padding-right: 8px; }
+.boton-chico.discreto:hover { background: var(--color-primario-suave); }
+.acciones-fila.consulta { margin-top: 6px; gap: 4px; }
 .boton:active:not(:disabled), .boton-chico:active:not(:disabled) { transform: scale(0.97); }
 .boton:disabled, .boton-chico:disabled { opacity: 0.55; cursor: default; }
 

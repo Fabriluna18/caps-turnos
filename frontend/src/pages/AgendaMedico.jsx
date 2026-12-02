@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertTriangle, ChevronLeft, ChevronRight, ClipboardList, FileText, History, Stethoscope } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, ChevronLeft, ChevronRight, ClipboardList, FileText, History, Play, Stethoscope, UserX } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { mensajeDeError } from '../api/errores';
 import FichaClinica from '../components/FichaClinica';
@@ -141,7 +141,6 @@ export default function AgendaMedico() {
                 </thead>
                 <tbody>
                   {visibles.map((t) => {
-                    const abierto = ['pendiente', 'confirmado', 'en_atencion'].includes(t.estado);
                     return (
                       <tr key={t.id} style={t.estado === 'en_atencion' ? { fontWeight: 600 } : undefined}>
                         <td><strong>{t.hora}</strong></td>
@@ -161,32 +160,33 @@ export default function AgendaMedico() {
                         <td>{t.motivo || <span className="suave">—</span>}</td>
                         <td><span className={`estado ${t.estado}`}>{ESTADOS[t.estado]}</span></td>
                         <td>
-                          <button
-                            className="boton-chico secundario" style={{ marginBottom: 4 }}
-                            onClick={() => { setRecetaDe(null); setFichaDe(null); setHistorialDe(historialDe === t.id ? null : t.id); }}
-                          >
-                            <History size={14} /> Historial
-                          </button>{' '}
-                          <button
-                            className="boton-chico secundario" style={{ marginBottom: 4 }}
-                            onClick={() => { setRecetaDe(null); setHistorialDe(null); setFichaDe(fichaDe === t.paciente.id ? null : t.paciente.id); }}
-                          >
-                            <ClipboardList size={14} /> Ficha
-                          </button>
+                          {/* Primero lo que hay que hacer con el turno (el botón principal, destacado según el estado);
+                              abajo, más discretos, Historial y Ficha para consultar */}
                           {agenda.puede_marcar && (
-                            <div className="acciones" style={{ marginTop: 0 }}>
+                            <div className="acciones-fila">
                               {(t.estado === 'pendiente' || t.estado === 'confirmado') && (
-                                <button className="boton-chico" disabled={trabajando} onClick={() => marcar(t, 'en_atencion')}>Atender</button>
+                                <>
+                                  <button className="boton-chico principal" disabled={trabajando} onClick={() => marcar(t, 'en_atencion')}>
+                                    <Play size={14} /> Atender
+                                  </button>
+                                  <button className="boton-chico secundario" disabled={trabajando} onClick={() => marcar(t, 'ausente')}>
+                                    <UserX size={14} /> Ausente
+                                  </button>
+                                </>
                               )}
-                              {abierto && (
-                                <button className="boton-chico" disabled={trabajando} onClick={() => marcar(t, 'atendido')}>Atendido</button>
+                              {t.estado === 'en_atencion' && (
+                                <>
+                                  <Link className="boton-chico principal" to={`/medico/atencion/${t.id}`}>
+                                    <Stethoscope size={14} /> Seguir atención
+                                  </Link>
+                                  <button className="boton-chico" disabled={trabajando} onClick={() => marcar(t, 'atendido')}>
+                                    <CheckCircle2 size={14} /> Terminar
+                                  </button>
+                                </>
                               )}
-                              {abierto && t.estado !== 'en_atencion' && (
-                                <button className="boton-chico secundario" disabled={trabajando} onClick={() => marcar(t, 'ausente')}>Ausente</button>
-                              )}
-                              {(t.estado === 'en_atencion' || (t.estado === 'atendido' && t.con_atencion)) && (
+                              {t.estado === 'atendido' && t.con_atencion && (
                                 <Link className="boton-chico" to={`/medico/atencion/${t.id}`}>
-                                  <Stethoscope size={14} /> {t.estado === 'en_atencion' ? 'Atención' : 'Ver atención'}
+                                  <Stethoscope size={14} /> Ver atención
                                 </Link>
                               )}
                               {(t.estado === 'en_atencion' || t.estado === 'atendido') && (
@@ -202,6 +202,20 @@ export default function AgendaMedico() {
                               )}
                             </div>
                           )}
+                          <div className="acciones-fila consulta">
+                            <button
+                              className="boton-chico discreto"
+                              onClick={() => { setRecetaDe(null); setFichaDe(null); setHistorialDe(historialDe === t.id ? null : t.id); }}
+                            >
+                              <History size={14} /> Historial
+                            </button>
+                            <button
+                              className="boton-chico discreto"
+                              onClick={() => { setRecetaDe(null); setHistorialDe(null); setFichaDe(fichaDe === t.paciente.id ? null : t.paciente.id); }}
+                            >
+                              <ClipboardList size={14} /> Ficha
+                            </button>
+                          </div>
                         </td>
                       </tr>
                     );
