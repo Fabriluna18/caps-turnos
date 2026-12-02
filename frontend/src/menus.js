@@ -24,7 +24,6 @@ export const MENUS = {
   ],
   paciente: [
     { a: '', texto: 'Inicio', icono: LayoutDashboard },
-    { a: 'medicos', texto: 'Médicos', icono: Stethoscope },
     { a: 'sacar-turno', texto: 'Sacar turno', icono: CalendarPlus },
     { a: 'mis-turnos', texto: 'Mis turnos', icono: CalendarDays },
     { a: 'mis-recetas', texto: 'Mis recetas', icono: FileText },

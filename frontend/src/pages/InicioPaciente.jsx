@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarPlus, Stethoscope } from 'lucide-react';
+import { CalendarPlus } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { mensajeDeError } from '../api/errores';
 import { usuarioActual } from '../auth';
@@ -21,7 +21,7 @@ export default function InicioPaciente() {
   return (
     <>
       <h1>Hola, {usuario.nombre}</h1>
-      <p className="suave">Acá ves tus próximos turnos y los médicos disponibles.</p>
+      <p className="suave">Acá ves tus próximos turnos.</p>
       {error && <p className="error" role="alert">{error}</p>}
 
       {!resumen && !error && <p className="suave">Cargando...</p>}
@@ -103,8 +103,7 @@ export default function InicioPaciente() {
           )}
 
           <div className="acciones">
-            <Link className="boton" to="/paciente/medicos"><Stethoscope size={16} /> Ver médicos</Link>
-            <Link className="boton secundario" to="/paciente/sacar-turno"><CalendarPlus size={16} /> Sacar turno</Link>
+            <Link className="boton" to="/paciente/sacar-turno"><CalendarPlus size={16} /> Sacar turno</Link>
           </div>
         </>
       )}

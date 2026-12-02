@@ -15,7 +15,6 @@ import Medicos from './pages/Medicos';
 import MiFicha from './pages/MiFicha';
 import MisAusencias from './pages/MisAusencias';
 import MisTurnos from './pages/MisTurnos';
-import MedicosPaciente from './pages/MedicosPaciente';
 import Olvide from './pages/Olvide';
 import Pacientes from './pages/Pacientes';
 import PacientesMedico from './pages/PacientesMedico';
@@ -41,7 +40,6 @@ const PAGINAS = {
   'medico/pacientes': PacientesMedico,
   'medico/ausencias': MisAusencias,
   'medico/perfil': Perfil,
-  'paciente/medicos': MedicosPaciente,
   'paciente/sacar-turno': SacarTurnoPaciente,
   'paciente/mis-turnos': MisTurnos,
   'paciente/mis-recetas': Recetas,
