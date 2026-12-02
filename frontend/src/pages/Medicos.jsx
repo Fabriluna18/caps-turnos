@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { KeyRound, Pencil, Search, UserCheck, UserPlus, UserX } from 'lucide-react';
+import { KeyRound, Mail, Pencil, Phone, Search, UserCheck, UserPlus, UserX } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { mensajeDeError } from '../api/errores';
+import Avatar from '../components/Avatar';
 import Encabezado from '../components/Encabezado';
 import Especialidades from '../components/Especialidades';
 import Filtros from '../components/Filtros';
@@ -150,6 +151,15 @@ export default function Medicos() {
     return texto.includes(q);
   });
   const hayFiltro = Boolean(q || filtroEsp || filtroEstado !== 'todos');
+  // No se muestra a nadie hasta filtrar: 2 letras o números, una especialidad o un estado
+  const filtroListo = q.length >= 2 || Boolean(filtroEsp) || filtroEstado !== 'todos';
+  const limpiarFiltros = () => { setBusqueda(''); setFiltroEsp(''); setFiltroEstado('todos'); };
+
+  const activos = medicos.filter((m) => m.activo).length;
+  // Accesos rápidos: las especialidades que tienen médicos activos, con cuántos
+  const porEspecialidad = especialidades
+    .map((esp) => ({ ...esp, cantidad: medicos.filter((m) => m.activo && m.especialidad_id === esp.id).length }))
+    .filter((esp) => esp.cantidad > 0);
 
   return (
     <>
@@ -225,13 +235,29 @@ export default function Medicos() {
         </VentanaFlotante>
       )}
 
+      <div className="dato-cards compactas">
+        <div className="dato-card principal">
+          <span className="dato-titulo">Médicos activos</span>
+          <strong className="dato-grande">{activos}</strong>
+        </div>
+        <div className="dato-card">
+          <span className="dato-titulo">De baja</span>
+          <strong className="dato-grande">{medicos.length - activos}</strong>
+        </div>
+        <div className="dato-card">
+          <span className="dato-titulo">Especialidades</span>
+          <strong className="dato-grande">{porEspecialidad.length}</strong>
+          <span className="suave">con médicos activos</span>
+        </div>
+      </div>
+
       <div className="panel">
         <h2>Equipo médico</h2>
         <p className="panel-subtitulo">
-          {hayFiltro ? `Mostrando ${filtrados.length} de ${medicos.length} médicos` : `${medicos.length} médicos cargados`}
+          {filtroListo ? `Mostrando ${filtrados.length} de ${medicos.length} médicos` : 'Buscá o filtrá para ver a los médicos.'}
         </p>
         {medicos.length > 0 && (
-          <Filtros clase="de-a-dos" hayFiltro={hayFiltro} onLimpiar={() => { setBusqueda(''); setFiltroEsp(''); setFiltroEstado('todos'); }}>
+          <Filtros clase="de-a-dos" hayFiltro={hayFiltro} onLimpiar={limpiarFiltros}>
             <input
               type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
               placeholder="DNI, apellido, nombre o matrícula" aria-label="Buscar médico"
@@ -248,30 +274,59 @@ export default function Medicos() {
           </Filtros>
         )}
         {medicos.length === 0 ? (
-          <p className="suave">Todavía no cargaste médicos.</p>
+          <p className="suave">Todavía no cargaste médicos. Tocá "Nuevo médico" para empezar.</p>
+        ) : !filtroListo ? (
+          <div className="sin-busqueda">
+            <span className="sin-busqueda-icono"><Search size={22} /></span>
+            <strong>Buscá un médico</strong>
+            <p>Escribí al menos 2 letras o números (DNI, apellido, nombre o matrícula), o elegí una especialidad.</p>
+            {porEspecialidad.length > 0 && (
+              <div className="chips-especialidad">
+                {porEspecialidad.map((esp) => (
+                  <button key={esp.id} type="button" className="chip-especialidad" onClick={() => setFiltroEsp(String(esp.id))}>
+                    {esp.nombre} <span>{esp.cantidad}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         ) : filtrados.length === 0 ? (
           <p className="suave"><Search size={14} /> No hay médicos que coincidan con la búsqueda.</p>
         ) : (
           <div className="tabla-scroll">
             <table className="tabla">
               <thead>
-                <tr><th>Médico</th><th>Especialidad</th><th>Matrícula</th><th>Contacto</th><th>Estado</th><th></th></tr>
+                <tr><th>Médico</th><th>Especialidad</th><th>Contacto</th><th>Estado</th><th></th></tr>
               </thead>
               <tbody>
                 {filtrados.map((m) => (
                   <tr key={m.id} className={m.activo ? '' : 'fila-baja'}>
                     <td>
-                      <strong>{m.apellido}, {m.nombre}</strong>
-                      <div className="suave">DNI {m.dni}</div>
-                      {/* En el celular especialidad y matrícula van acá, en una sola línea */}
-                      <div className="solo-celu">{m.especialidad} · Mat. {m.matricula}</div>
+                      <div className="persona-celda">
+                        <Avatar nombre={m.nombre} apellido={m.apellido} tamano={38} />
+                        <div>
+                          <strong>{m.apellido}, {m.nombre}</strong>
+                          <div className="suave">DNI {m.dni}</div>
+                          {/* En el celular especialidad y matrícula van acá, en una sola línea */}
+                          <div className="solo-celu">{m.especialidad} · Mat. {m.matricula}</div>
+                        </div>
+                      </div>
                     </td>
-                    <td className="solo-compu">{m.especialidad}</td>
-                    <td className="solo-compu">{m.matricula}</td>
-                    <td className={m.email || m.telefono ? '' : 'solo-compu'}>{m.email || '-'}<div className="suave">{m.telefono || ''}</div></td>
+                    <td className="solo-compu">
+                      <span className="chip-esp-fila">{m.especialidad}</span>
+                      <div className="suave">Mat. {m.matricula}</div>
+                    </td>
+                    <td className={m.email || m.telefono ? '' : 'solo-compu'}>
+                      {m.email || m.telefono ? (
+                        <div className="contacto">
+                          {m.email && <span><Mail size={14} /> {m.email}</span>}
+                          {m.telefono && <span><Phone size={14} /> {m.telefono}</span>}
+                        </div>
+                      ) : <span className="suave">Sin datos</span>}
+                    </td>
                     <td><span className={`etiqueta ${m.activo ? 'activo' : 'baja'}`}>{m.activo ? 'Activo' : 'De baja'}</span></td>
                     <td>
-                      <div className="acciones-fila">
+                      <div className="acciones-fila una-linea">
                         <button className="boton-chico" onClick={() => editar(m)}><Pencil size={14} /> Editar</button>
                         <button className="boton-chico" onClick={() => cambiarEstado(m)}>
                           {m.activo ? <><UserX size={14} /> Dar de baja</> : <><UserCheck size={14} /> Reactivar</>}

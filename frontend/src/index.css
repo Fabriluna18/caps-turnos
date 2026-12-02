@@ -588,6 +588,22 @@ button.hora.libre.elegida { background: var(--color-primario); border-color: var
 .proximo { margin: 0; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .horarios-semana { border-top: 1px solid var(--color-borde); padding-top: 10px; }
 
+/* ---------- Médicos (secretaría) ---------- */
+.sin-busqueda { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 28px 16px 12px; color: var(--color-texto-medio); }
+.sin-busqueda p { margin: 0; max-width: 460px; font-size: 0.92rem; color: var(--color-texto-suave); }
+.sin-busqueda-icono { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; margin-bottom: 4px; border-radius: 50%; background: var(--color-primario-suave); color: var(--color-primario); }
+.chips-especialidad { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 14px; }
+.chip-especialidad { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px 6px 14px; border: 1px solid var(--color-borde-fuerte); border-radius: 999px; background: var(--color-superficie); color: var(--color-texto-medio); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+.chip-especialidad span { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: var(--color-primario-suave); color: var(--color-primario-oscuro); font-size: 0.78rem; }
+.chip-especialidad:hover { border-color: var(--color-primario); background: var(--color-primario-suave); color: var(--color-primario-oscuro); }
+.persona-celda { display: flex; align-items: center; gap: 12px; }
+.fila-baja .avatar { filter: grayscale(1); opacity: 0.6; }
+.contacto { display: flex; flex-direction: column; gap: 4px; font-size: 0.88rem; }
+.contacto span { display: inline-flex; align-items: center; gap: 6px; }
+.chip-esp-fila { display: inline-block; white-space: nowrap; padding: 3px 10px; border-radius: 999px; background: var(--color-primario-suave); color: var(--color-primario-oscuro); font-size: 0.8rem; font-weight: 650; }
+@media (min-width: 1024px) { .tabla .acciones-fila.una-linea { flex-wrap: nowrap; } }
+.contacto svg { flex-shrink: 0; color: var(--color-texto-suave); }
+
 @media (hover: hover) {
   .medico-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04), 0 12px 28px -12px rgba(15, 23, 42, 0.22); }
 }
