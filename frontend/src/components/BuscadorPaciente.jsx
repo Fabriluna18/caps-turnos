@@ -37,7 +37,7 @@ export default function BuscadorPaciente({ onElegir }) {
     <div>
       <input
         type="search" value={texto} onChange={(e) => setTexto(e.target.value)}
-        placeholder="Buscar paciente por apellido, nombre o DNI" aria-label="Buscar paciente"
+        placeholder="Apellido, nombre o DNI del paciente" aria-label="Buscar paciente"
         className="buscador"
       />
       {error && <p className="error" role="alert">{error}</p>}

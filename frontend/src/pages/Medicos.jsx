@@ -260,9 +260,9 @@ export default function Medicos() {
           <Filtros clase="de-a-dos" hayFiltro={hayFiltro} onLimpiar={limpiarFiltros}>
             <input
               type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="DNI, apellido, nombre o matrícula" aria-label="Buscar médico"
+              placeholder="Nombre, DNI o matrícula" aria-label="Buscar médico"
             />
-            <select value={filtroEsp} onChange={(e) => setFiltroEsp(e.target.value)} aria-label="Filtrar por especialidad">
+            <select className="completo-celu" value={filtroEsp} onChange={(e) => setFiltroEsp(e.target.value)} aria-label="Filtrar por especialidad">
               <option value="">Especialidad: todas</option>
               {especialidades.map((esp) => <option key={esp.id} value={esp.id}>{esp.nombre}</option>)}
             </select>

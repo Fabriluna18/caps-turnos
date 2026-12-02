@@ -31,10 +31,10 @@ export default function BuscadorMedico({ medicos, especialidades = [], onElegir 
       <Filtros clase="de-a-dos" hayFiltro={buscando} onLimpiar={() => { setTexto(''); setEspecialidad(''); setEstado('todos'); }}>
         <input
           type="search" value={texto} onChange={(e) => setTexto(e.target.value)}
-          placeholder="Buscar médico por apellido, nombre o especialidad" aria-label="Buscar médico"
+          placeholder="Apellido, nombre o especialidad" aria-label="Buscar médico"
         />
         {especialidades.length > 0 && (
-          <select value={especialidad} onChange={(e) => setEspecialidad(e.target.value)} aria-label="Especialidad">
+          <select className="completo-celu" value={especialidad} onChange={(e) => setEspecialidad(e.target.value)} aria-label="Especialidad">
             <option value="">Especialidad: todas</option>
             {especialidades.map((e) => (
               <option key={e.id} value={e.id}>{e.nombre}</option>

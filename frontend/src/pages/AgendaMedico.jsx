@@ -123,7 +123,7 @@ export default function AgendaMedico() {
 
           {agenda.turnos.length > 0 && (
             <Filtros clase="de-a-dos" hayFiltro={Boolean(texto || filtroEstado)} onLimpiar={() => { setTexto(''); setFiltroEstado(''); }}>
-              <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar paciente (apellido, nombre o DNI)" aria-label="Buscar paciente" />
+              <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Apellido, nombre o DNI" aria-label="Buscar paciente" />
               <select value={filtroEstado} onChange={(e) => setFiltroEstado(e.target.value)} aria-label="Filtrar por estado">
                 <option value="">Estado: todos</option>
                 <option value="esperando">Por atender (pendientes y confirmados)</option>

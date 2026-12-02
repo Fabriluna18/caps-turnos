@@ -290,7 +290,7 @@ export default function Pacientes() {
         </p>
         <Filtros clase="de-a-dos" hayFiltro={Boolean(busqueda || hayExtra)} onLimpiar={limpiarFiltros}>
           <input
-            type="search" value={busqueda} placeholder="Buscar por DNI, apellido o nombre"
+            type="search" value={busqueda} placeholder="DNI, apellido o nombre"
             onChange={(e) => {
               setBusqueda(e.target.value);
               setPagina(1);

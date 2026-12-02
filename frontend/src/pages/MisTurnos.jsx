@@ -117,7 +117,7 @@ export default function MisTurnos() {
         clase="de-a-dos" hayFiltro={Boolean(especialidad || estado)}
         onLimpiar={() => { setEspecialidad(''); setEstado(''); irPagina(1); }}
       >
-        <select value={especialidad} onChange={cambiarFiltro(setEspecialidad)} aria-label="Especialidad">
+        <select className="completo-celu" value={especialidad} onChange={cambiarFiltro(setEspecialidad)} aria-label="Especialidad">
           <option value="">Especialidad: todas</option>
           {especialidades.map((e) => <option key={e.id} value={e.id}>{e.nombre}</option>)}
         </select>
