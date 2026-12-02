@@ -24,6 +24,31 @@ const UN_DECIMAL = '0.0';
 const PORC = '0.0%';
 
 const relleno = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+
+// El logo del sistema (el cuadrado redondeado con la cruz del menú), dibujado en el momento
+// como imagen PNG para meterlo en el Excel. Va en colores invertidos (blanco con la cruz
+// verde) porque se apoya sobre la banda verde del título.
+function logoPNG() {
+  const lado = 192;
+  const lienzo = document.createElement('canvas');
+  lienzo.width = lado;
+  lienzo.height = lado;
+  const g = lienzo.getContext('2d');
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.roundRect(0, 0, lado, lado, 44);
+  g.fill();
+  g.strokeStyle = '#0b6e79';
+  g.lineWidth = 22;
+  g.lineCap = 'round';
+  g.beginPath();
+  g.moveTo(lado / 2, 54);
+  g.lineTo(lado / 2, lado - 54);
+  g.moveTo(54, lado / 2);
+  g.lineTo(lado - 54, lado / 2);
+  g.stroke();
+  return lienzo.toDataURL('image/png');
+}
 const letra = (n) => String.fromCharCode(64 + n); // 1 -> A
 
 export async function descargarExcel(r, filtros) {
@@ -51,6 +76,19 @@ export async function descargarExcel(r, filtros) {
   };
   banda('Reporte de atención', { alto: 36, tamano: 20, fondo: VERDE });
   banda('Centro de Atención Primaria de la Salud (CAPS) – Sistema de turnos', { alto: 22, tamano: 11, fondo: VERDE_OSCURO, negrita: false });
+  // Logo a la derecha de la banda de título, dentro de la última columna (de unos 131 px de ancho).
+  // Las distancias van en EMU, la unidad de Excel: 1 px = 9525 EMU.
+  try {
+    const logo = libro.addImage({ base64: logoPNG(), extension: 'png' });
+    const px = (n) => n * 9525;
+    hoja.addImage(logo, {
+      tl: { nativeCol: COLUMNAS - 1, nativeColOff: px(131 - 62 - 12), nativeRow: 0, nativeRowOff: px(8) },
+      ext: { width: 62, height: 62 },
+      editAs: 'absolute',
+    });
+  } catch {
+    // Si el navegador no puede dibujarlo, el reporte sale igual, sin logo
+  }
   hoja.addRow([]);
 
   // ---------- Datos del reporte (etiqueta con fondo + valor) ----------
