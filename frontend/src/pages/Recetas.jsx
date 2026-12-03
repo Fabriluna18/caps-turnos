@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { EyeOff, FileText } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { mensajeDeError } from '../api/errores';
 import { usuarioActual } from '../auth';
@@ -17,6 +18,8 @@ export default function Recetas() {
   const [verAnuladas, setVerAnuladas] = useState(false);
   const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
+  // Al entrar se ven solo los números; la lista aparece con "Ver todas" o al buscar
+  const [mostrar, setMostrar] = useState(false);
   const { q } = aplicados;
 
   const cargar = useCallback(() => {
@@ -40,6 +43,7 @@ export default function Recetas() {
     e.preventDefault();
     setPagina(1);
     setAplicados({ q: texto.trim(), desde, hasta });
+    setMostrar(true);
   };
 
   const limpiar = () => {
@@ -48,6 +52,7 @@ export default function Recetas() {
     setHasta('');
     setPagina(1);
     setAplicados({ q: '', desde: '', hasta: '' });
+    setMostrar(false);
   };
   const hayFiltro = Boolean(texto || desde || hasta || aplicados.q || aplicados.desde || aplicados.hasta);
 
@@ -96,8 +101,23 @@ export default function Recetas() {
         </button>
       </div>
 
-      {!datos && !error && <p className="suave">Cargando...</p>}
-      {datos && datos.items.length === 0 && (
+      <div className="acciones">
+        {mostrar ? (
+          <button type="button" className="boton secundario grande" onClick={limpiar}>
+            <EyeOff size={20} /> Ocultar recetas
+          </button>
+        ) : (
+          <button type="button" className="boton grande" onClick={() => setMostrar(true)}>
+            <FileText size={20} /> Ver todas
+          </button>
+        )}
+      </div>
+      {!mostrar && (
+        <p className="suave">Las recetas no se muestran hasta que tocás "Ver todas" o buscás arriba. Con las pestañas elegís si ver las vigentes o las anuladas.</p>
+      )}
+
+      {mostrar && !datos && !error && <p className="suave">Cargando...</p>}
+      {mostrar && datos && datos.items.length === 0 && (
         <p className="suave">
           {q || aplicados.desde || aplicados.hasta
             ? `No hay recetas ${verAnuladas ? 'anuladas' : 'vigentes'} para esa búsqueda.`
@@ -105,7 +125,7 @@ export default function Recetas() {
         </p>
       )}
 
-      {datos && datos.items.length > 0 && (
+      {mostrar && datos && datos.items.length > 0 && (
         <div className="panel">
           <table className="tabla">
             <thead>
