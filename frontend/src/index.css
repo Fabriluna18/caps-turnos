@@ -535,6 +535,8 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--color-primario
 .estado.ausente::before { background: var(--ausente-punto); }
 
 .chips { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+/* Botones arriba de los chips (ej. "Nueva especialidad"): que no queden pegados */
+.acciones + .chips, .acciones + .exito { margin-top: 18px; }
 .chips li { display: inline-flex; align-items: center; gap: 6px; padding: 5px 6px 5px 12px; border-radius: 999px; background: var(--color-primario-suave); color: var(--color-primario-oscuro); font-size: 0.9rem; font-weight: 600; }
 .chips li.inactiva { opacity: 0.55; }
 .chips small { font-weight: 400; opacity: 0.75; }
