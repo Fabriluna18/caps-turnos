@@ -82,6 +82,12 @@ Cambios pedidos después de la primera entrega. No cambia la base de datos: se a
 | --- | --- |
 | ![Agenda del médico](docs/capturas/medico-agenda.png) | ![Reportes](docs/capturas/secretaria-reportes.png) |
 
+**Primero los números, después la lista.** Al entrar, estas pantallas no muestran a nadie: la lista aparece al buscar o con el botón.
+
+| Médicos (secretaría) | Pacientes (médico) | Recetas (médico) |
+| --- | --- | --- |
+| ![Médicos de la secretaría](docs/capturas/secretaria-medicos.png) | ![Pacientes del médico](docs/capturas/medico-pacientes.png) | ![Recetas del médico](docs/capturas/medico-recetas.png) |
+
 <img src="docs/capturas/receta.png" width="480" alt="Receta imprimible">
 
 **Se adapta a cada pantalla.** En la computadora el menú va al costado; en la tableta, arriba, y las listas se ven como tarjetas de a dos; en el celular hay una barra abajo con las secciones principales. La letra es de 16 px, con el texto bien separado, y en el celular los textos no se cortan.
