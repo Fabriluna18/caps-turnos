@@ -153,6 +153,7 @@ input[type='checkbox'], input[type='radio'] { accent-color: var(--color-primario
 /* Botón principal de una pantalla, bien visible (ej. "Ver fichas"); en el celular, a todo el ancho */
 .boton.grande { min-height: 56px; padding: 14px 32px; font-size: 1.08rem; border-radius: var(--radio-grande); }
 @media (max-width: 639px) { .boton.grande { width: 100%; } }
+.acciones:has(> .boton.grande) { margin-bottom: 16px; } /* que no quede pegado a lo de abajo */
 .boton-chico {
   min-height: 38px;
   padding: 7px 12px;
@@ -787,6 +788,8 @@ body:has(.ventana[open]) { overflow: hidden; } /* la página de atrás no se mue
   background: var(--color-superficie); border: 1px solid var(--color-borde-fuerte); border-radius: var(--radio);
   font-size: 0.92rem; cursor: pointer; white-space: nowrap;
 }
+/* La casilla no se estira como el buscador (".filtros input"): queda chiquita, al lado del texto */
+.filtros .check-filtro input { flex: none; width: auto; min-width: 0; }
 .check-filtro:has(input:checked) { border-color: var(--color-primario); background: var(--color-primario-suave); color: var(--color-primario-oscuro); font-weight: 600; }
 .limpiar-filtros {
   display: inline-flex; align-items: center; gap: 4px;
@@ -806,6 +809,6 @@ body:has(.ventana[open]) { overflow: hidden; } /* la página de atrás no se mue
   .caja-filtros select { font-size: 0.88rem; padding-left: 10px; padding-right: 4px; }
   .caja-filtros .filtros > select, .caja-filtros .filtros > .campo { flex: 1 1 130px; min-width: 0; }
   .caja-filtros .filtros > input[type="search"] { flex: 1 1 100%; min-width: 0; }
-  .caja-filtros .filtros > .check-filtro { flex: 1 1 140px; white-space: normal; }
+  .caja-filtros .filtros > .check-filtro { flex: 1 1 100%; padding: 8px 14px; white-space: normal; }
   .caja-filtros .filtros > .boton { flex: 1 1 130px; }
 }
