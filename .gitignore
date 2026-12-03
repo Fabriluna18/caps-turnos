@@ -153,3 +153,7 @@ vite.config.ts.timestamp-*
 
 # Instrucciones para Claude Code: quedan solo en la PC del desarrollador
 CLAUDE.md
+
+# Documentos del TFI y material de la cátedra: quedan solo en esta PC
+docs/Word TFI/
+docs/📚 Recursos PPS–TFI – UTN FRT/
