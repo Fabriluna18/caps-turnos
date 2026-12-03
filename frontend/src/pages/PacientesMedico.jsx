@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { AlertTriangle, Users } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, ClipboardList, EyeOff } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { mensajeDeError } from '../api/errores';
 import Encabezado from '../components/Encabezado';
@@ -18,6 +18,15 @@ export default function PacientesMedico() {
   const [datos, setDatos] = useState(null);
   const [elegido, setElegido] = useState(null);
   const [error, setError] = useState('');
+  const [totales, setTotales] = useState(null); // números de arriba, sin mostrar a nadie
+
+  // Al entrar: cuántos pacientes tiene, cuántos por atender y cuántos ya atendió
+  useEffect(() => {
+    const contar = (extra) => apiFetch(`/medico/pacientes?pagina=1${extra}`).then((r) => r.total);
+    Promise.all([contar(''), contar('&pendientes=1'), contar('&atendidos=1')])
+      .then(([todos, porAtender, atendidos]) => setTotales({ todos, porAtender, atendidos }))
+      .catch(() => setTotales(null));
+  }, []);
 
   const cargar = async (q, p, ex = extras) => {
     setError('');
@@ -40,7 +49,7 @@ export default function PacientesMedico() {
     e.preventDefault();
     const q = texto.trim();
     if (q.length < 2) {
-      setError('Escribí al menos 2 letras o números para buscar, o tocá "Ver todos"');
+      setError('Escribí al menos 2 letras o números para buscar, o tocá "Ver fichas"');
       return;
     }
     cargar(q, 1);
@@ -71,6 +80,37 @@ export default function PacientesMedico() {
       />
       {error && <p className="error" role="alert">{error}</p>}
 
+      {totales && (
+        <div className="dato-cards compactas">
+          <div className="dato-card principal">
+            <span className="dato-titulo">Mis pacientes</span>
+            <strong className="dato-grande">{totales.todos}</strong>
+          </div>
+          <div className="dato-card">
+            <span className="dato-titulo">Por atender</span>
+            <strong className="dato-grande">{totales.porAtender}</strong>
+            <span className="suave">con un turno por delante</span>
+          </div>
+          <div className="dato-card">
+            <span className="dato-titulo">Ya atendidos</span>
+            <strong className="dato-grande">{totales.atendidos}</strong>
+            <span className="suave">con al menos una consulta</span>
+          </div>
+        </div>
+      )}
+
+      <div className="acciones">
+        {busqueda === null ? (
+          <button type="button" className="boton grande" onClick={() => cargar(texto.trim(), 1)}>
+            <ClipboardList size={20} /> Ver fichas
+          </button>
+        ) : (
+          <button type="button" className="boton secundario grande" onClick={limpiar}>
+            <EyeOff size={20} /> Ocultar fichas
+          </button>
+        )}
+      </div>
+
       <Filtros clase="de-a-dos" onSubmit={buscar} hayFiltro={hayFiltro} onLimpiar={limpiar}>
         <input
           type="search" value={texto} onChange={(e) => setTexto(e.target.value)}
@@ -95,12 +135,9 @@ export default function PacientesMedico() {
           Solo los que ya atendí
         </label>
         <button className="boton">Buscar</button>
-        <button type="button" className="boton secundario" onClick={() => { setTexto(''); cargar('', 1); }}>
-          <Users size={16} /> Ver todos
-        </button>
       </Filtros>
 
-      {busqueda === null && <p className="suave">Buscá por nombre o DNI, o tocá "Ver todos" para ver la lista completa.</p>}
+      {busqueda === null && <p className="suave">Por privacidad, las fichas no se muestran hasta que tocás "Ver fichas" o buscás por nombre o DNI.</p>}
 
       {busqueda !== null && datos && datos.items.length === 0 && (
         <p className="suave">{busqueda || extras.edad || extras.pendientes || extras.atendidos ? 'No encontramos pacientes con esa búsqueda.' : 'Todavía no tenés pacientes.'}</p>

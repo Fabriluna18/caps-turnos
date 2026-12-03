@@ -1,145 +1,133 @@
 import { useState } from 'react';
+import { Pencil, Plus, Power, Trash2 } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { mensajeDeError } from '../api/errores';
-import Filtros from './Filtros';
+import VentanaFlotante from './VentanaFlotante';
 
+// Lista de especialidades como chips. Tocando un chip se abre una ventana
+// flotante para corregir el nombre, desactivarla/reactivarla o borrarla.
+// "Nueva especialidad" abre la misma ventana vacía.
 export default function Especialidades({ lista, onCambio }) {
-  const [texto, setTexto] = useState('');
-  const [estado, setEstado] = useState('todas');
-  const [nombre, setNombre] = useState('');
+  // editando: null (ventana cerrada), 'nueva' o la especialidad que se está editando
   const [editando, setEditando] = useState(null);
-  const [nombreEdicion, setNombreEdicion] = useState('');
+  const [nombre, setNombre] = useState('');
+  const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
 
-  const limpiar = () => {
+  const esNueva = editando === 'nueva';
+
+  const abrir = (esp) => {
     setError('');
     setOk('');
-  };
-
-  const agregar = async (e) => {
-    e.preventDefault();
-    limpiar();
-    try {
-      await apiFetch('/especialidades', { method: 'POST', body: JSON.stringify({ nombre }) });
-      setNombre('');
-      onCambio();
-    } catch (err) {
-      setError(mensajeDeError(err));
-    }
-  };
-
-  const abrirEdicion = (esp) => {
-    limpiar();
     setEditando(esp);
-    setNombreEdicion(esp.nombre);
+    setNombre(esp === 'nueva' ? '' : esp.nombre);
+  };
+  const cerrar = () => {
+    setEditando(null);
+    setError('');
   };
 
-  const guardarNombre = async (e) => {
+  // Corre una acción con la API; si sale bien cierra la ventana y avisa, si no muestra el error adentro
+  const hacer = async (accion, mensaje) => {
+    setError('');
+    setGuardando(true);
+    try {
+      await accion();
+      setEditando(null);
+      setOk(mensaje);
+      onCambio();
+    } catch (err) {
+      setError(mensajeDeError(err));
+    } finally {
+      setGuardando(false);
+    }
+  };
+
+  const guardar = (e) => {
     e.preventDefault();
-    limpiar();
-    try {
-      await apiFetch(`/especialidades/${editando.id}`, { method: 'PUT', body: JSON.stringify({ nombre: nombreEdicion }) });
-      setEditando(null);
-      setOk('Nombre actualizado');
-      onCambio();
-    } catch (err) {
-      setError(mensajeDeError(err));
+    if (esNueva) {
+      hacer(() => apiFetch('/especialidades', { method: 'POST', body: JSON.stringify({ nombre }) }), `Especialidad «${nombre.trim()}» agregada`);
+    } else {
+      hacer(() => apiFetch(`/especialidades/${editando.id}`, { method: 'PUT', body: JSON.stringify({ nombre }) }), 'Nombre actualizado');
     }
   };
 
-  const cambiarEstado = async () => {
-    limpiar();
-    try {
-      await apiFetch(`/especialidades/${editando.id}/estado`, {
-        method: 'PUT',
-        body: JSON.stringify({ activa: !editando.activa }),
-      });
-      setOk(editando.activa ? 'Especialidad desactivada' : 'Especialidad reactivada');
-      setEditando(null);
-      onCambio();
-    } catch (err) {
-      setError(mensajeDeError(err));
-    }
-  };
+  const cambiarEstado = () =>
+    hacer(
+      () => apiFetch(`/especialidades/${editando.id}/estado`, { method: 'PUT', body: JSON.stringify({ activa: !editando.activa }) }),
+      editando.activa ? `«${editando.nombre}» quedó desactivada` : `«${editando.nombre}» fue reactivada`
+    );
 
-  const eliminar = async () => {
+  const borrar = () => {
     if (!window.confirm(`¿Borrar la especialidad "${editando.nombre}"? Solo se puede si ningún médico la usó nunca.`)) return;
-    limpiar();
-    try {
-      await apiFetch(`/especialidades/${editando.id}`, { method: 'DELETE' });
-      setEditando(null);
-      setOk('Especialidad eliminada');
-      onCambio();
-    } catch (err) {
-      setError(mensajeDeError(err));
-    }
+    hacer(() => apiFetch(`/especialidades/${editando.id}`, { method: 'DELETE' }), `«${editando.nombre}» fue borrada`);
   };
 
-  const q = texto.trim().toLowerCase();
-  const visibles = lista.filter((esp) => {
-    if (estado === 'activas' && !esp.activa) return false;
-    if (estado === 'inactivas' && esp.activa) return false;
-    return !q || esp.nombre.toLowerCase().includes(q);
-  });
-  const hayFiltro = Boolean(q || estado !== 'todas');
+  // Primero las activas y al final las desactivadas (en gris)
+  const ordenadas = [...lista].sort((a, b) => Number(b.activa) - Number(a.activa));
 
   return (
     <div className="panel">
       <h2>Especialidades</h2>
       <p className="panel-subtitulo">
-        Con <strong>Editar</strong> corregís el nombre, la desactivás o la borrás. Borrarla solo se puede si ningún médico
-        la usó nunca. El número indica cuántos médicos activos la tienen.
+        Tocá una para corregir el nombre, desactivarla o borrarla. El número indica cuántos médicos activos la tienen.
       </p>
-      {error && <p className="error" role="alert">{error}</p>}
+      <div className="acciones">
+        <button className="boton secundario" type="button" onClick={() => abrir('nueva')}><Plus size={18} /> Nueva especialidad</button>
+      </div>
       {ok && <p className="exito" role="status">{ok}</p>}
 
-      {lista.length > 4 && (
-        <Filtros clase="de-a-dos" hayFiltro={hayFiltro} onLimpiar={() => { setTexto(''); setEstado('todas'); }}>
-          <input type="search" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar especialidad" aria-label="Buscar especialidad" />
-          <select value={estado} onChange={(e) => setEstado(e.target.value)} aria-label="Filtrar por estado">
-            <option value="todas">Estado: todas</option>
-            <option value="activas">Solo activas</option>
-            <option value="inactivas">Solo desactivadas</option>
-          </select>
-        </Filtros>
+      {ordenadas.length === 0 ? (
+        <p className="suave">Todavía no hay especialidades. Tocá "Nueva especialidad" para cargar la primera.</p>
+      ) : (
+        <ul className="chips">
+          {ordenadas.map((esp) => (
+            <li key={esp.id} className={`tocable ${esp.activa ? '' : 'inactiva'}`}>
+              <button type="button" onClick={() => abrir(esp)} title={`Editar ${esp.nombre}`}>
+                {esp.nombre} <small>({esp.medicos})</small> <Pencil size={13} aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
       )}
-      {visibles.length === 0 && <p className="suave">No hay especialidades que coincidan.</p>}
-
-      <ul className="chips">
-        {visibles.map((esp) => (
-          <li key={esp.id} className={esp.activa ? '' : 'inactiva'}>
-            {esp.nombre} <small>({esp.medicos})</small>
-            <button type="button" className="chip-accion" onClick={() => abrirEdicion(esp)}>Editar</button>
-          </li>
-        ))}
-      </ul>
 
       {editando && (
-        <div className="panel-edicion">
-          <strong>Editar «{editando.nombre}»</strong>
-          <form className="fila-form" onSubmit={guardarNombre}>
-            <input value={nombreEdicion} onChange={(e) => setNombreEdicion(e.target.value)} maxLength={60} required />
-            <button className="boton" type="submit">Guardar nombre</button>
+        <VentanaFlotante titulo={esNueva ? 'Nueva especialidad' : `Editar «${editando.nombre}»`} onCerrar={cerrar}>
+          {error && <p className="error" role="alert">{error}</p>}
+          {!esNueva && (
+            <p className="suave">
+              {editando.activa ? 'Activa' : 'Desactivada'} · {editando.medicos === 1 ? '1 médico activo la tiene' : `${editando.medicos} médicos activos la tienen`}
+            </p>
+          )}
+          <form onSubmit={guardar}>
+            <label className="campo">
+              Nombre
+              <input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={60} required autoFocus />
+            </label>
+            <div className="acciones">
+              <button className="boton" type="submit" disabled={guardando}>
+                {guardando ? 'Guardando...' : esNueva ? 'Agregar especialidad' : 'Guardar nombre'}
+              </button>
+              <button className="boton secundario" type="button" onClick={cerrar}>Cancelar</button>
+            </div>
           </form>
-          <div className="acciones" style={{ marginTop: 0 }}>
-            <button type="button" className="boton-chico" onClick={cambiarEstado}>
-              {editando.activa ? 'Desactivar' : 'Reactivar'}
-            </button>
-            <button type="button" className="boton-chico peligro" onClick={eliminar}>Borrar</button>
-            <button type="button" className="boton-chico" onClick={() => setEditando(null)}>Cerrar</button>
-          </div>
-        </div>
+          {!esNueva && (
+            <>
+              <h3>Otras acciones</h3>
+              <div className="acciones">
+                <button type="button" className="boton-chico" onClick={cambiarEstado} disabled={guardando}>
+                  <Power size={14} /> {editando.activa ? 'Desactivar' : 'Reactivar'}
+                </button>
+                <button type="button" className="boton-chico peligro" onClick={borrar} disabled={guardando}>
+                  <Trash2 size={14} /> Borrar
+                </button>
+              </div>
+              <p className="leyenda">Borrar solo se puede si ningún médico la usó nunca. Si no, desactivala.</p>
+            </>
+          )}
+        </VentanaFlotante>
       )}
-
-      <h3>Agregar especialidad</h3>
-      <form className="fila-form" onSubmit={agregar}>
-        <input
-          value={nombre} onChange={(e) => setNombre(e.target.value)}
-          placeholder="Nueva especialidad" maxLength={60} required
-        />
-        <button className="boton" type="submit">Agregar</button>
-      </form>
     </div>
   );
 }
