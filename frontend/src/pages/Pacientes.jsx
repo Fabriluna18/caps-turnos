@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Eye, KeyRound, Pencil, Search, UserCheck, UserPlus, UserX } from 'lucide-react';
+import { Eye, KeyRound, Pencil, Search, UserCheck, UserPlus, Users, UserX } from 'lucide-react';
 import { apiFetch } from '../api/client';
 import { mensajeDeError } from '../api/errores';
 import ClaveTemporal from '../components/ClaveTemporal';
@@ -33,8 +33,11 @@ export default function Pacientes() {
   const [error, setError] = useState('');
   const [ok, setOk] = useState('');
 
+  const [verTodos, setVerTodos] = useState(false);
+
   // No se muestra a nadie hasta que se busca por nombre, apellido o DNI (mínimo 2 caracteres)
-  const hayBusqueda = busqueda.trim().length >= 2;
+  // o se toca "Ver todos"
+  const hayBusqueda = busqueda.trim().length >= 2 || verTodos;
 
   // Busca al escribir (esperando un instante) y descarta respuestas viejas
   useEffect(() => {
@@ -81,6 +84,12 @@ export default function Pacientes() {
     setCobertura('');
     setEdadF('');
     setEmail('');
+    setVerTodos(false);
+    setPagina(1);
+  };
+
+  const mostrarTodos = () => {
+    setVerTodos(true);
     setPagina(1);
   };
 
@@ -288,7 +297,7 @@ export default function Pacientes() {
         <p className="panel-subtitulo">
           {hayBusqueda && cargado ? `${datos.total} resultado${datos.total === 1 ? '' : 's'}` : 'Por privacidad, no se muestra a nadie hasta que buscás.'}
         </p>
-        <Filtros clase="de-a-dos" hayFiltro={Boolean(busqueda || hayExtra)} onLimpiar={limpiarFiltros}>
+        <Filtros clase="de-a-dos" hayFiltro={Boolean(busqueda || hayExtra || verTodos)} onLimpiar={limpiarFiltros}>
           <input
             type="search" value={busqueda} placeholder="DNI, apellido o nombre"
             onChange={(e) => {
@@ -321,9 +330,14 @@ export default function Pacientes() {
         </Filtros>
 
         {!hayBusqueda ? (
-          <p className="suave">
-            <Search size={14} /> Escribí el DNI, el apellido o el nombre del paciente para ver sus datos.
-          </p>
+          <>
+            <p className="suave">
+              <Search size={14} /> Escribí el DNI, el apellido o el nombre del paciente para ver sus datos.
+            </p>
+            <div className="acciones">
+              <button className="boton secundario" onClick={mostrarTodos}><Users size={18} /> Ver todos</button>
+            </div>
+          </>
         ) : !cargado ? (
           <p className="suave">Cargando...</p>
         ) : datos.items.length === 0 ? (
