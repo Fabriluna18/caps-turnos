@@ -61,6 +61,10 @@ Se entra con el **DNI** y una contraseña. Cada usuario ve solo su menú. Todas 
 
 ## Novedades
 
+### Versión 1.1.1 (diciembre 2026)
+
+- En Médicos → Especialidades, el botón "Nueva especialidad" ya no queda pegado a la lista. Se actualiza igual que la 1.1.0, con [`actualizar.bat`](#actualizar-a-una-versión-nueva).
+
 ### Versión 1.1.0 (diciembre 2026)
 
 Cambios pedidos después de la primera entrega. No cambia la base de datos: se actualiza con [`actualizar.bat`](#actualizar-a-una-versión-nueva).
@@ -130,7 +134,7 @@ Cambios pedidos después de la primera entrega. No cambia la base de datos: se a
 Para cuando el sistema **ya está instalado** y salió una versión nueva. Los datos (pacientes, turnos, recetas) no se tocan: están en MySQL, no en la carpeta.
 
 1. Cerrar la ventana negra del sistema (si está abierto) y dejar **MySQL** prendido en XAMPP.
-2. Descargar la versión nueva: en GitHub, **Tags** → la versión (por ejemplo **v1.1.0**) → **Download ZIP** (o **Code → Download ZIP** para la última). Extraerla en una carpeta **nueva**. No pisar la carpeta vieja.
+2. Descargar la versión nueva: en GitHub, **Tags** → la versión (por ejemplo **v1.1.1**) → **Download ZIP** (o **Code → Download ZIP** para la última). Extraerla en una carpeta **nueva**. No pisar la carpeta vieja.
 3. En la carpeta nueva, doble clic en **`actualizar.bat`**.
 4. Cuando lo pida, **arrastrar la carpeta vieja** a la ventana negra y apretar Enter.
 5. Al terminar, abrir el sistema con **`iniciar.bat` de la carpeta nueva**. Cuando se vea que todo anda, se puede borrar la carpeta vieja.
